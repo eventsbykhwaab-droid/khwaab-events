@@ -1,0 +1,27 @@
+/* 2027 catalogue: show original artwork at generous size, with readable HTML prices. */
+.catalogue-hero{padding-bottom:2.7rem}
+.catalogue-hero .hero-buttons{justify-content:center;margin-top:1.5rem}
+.catalogue-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem;padding-top:2rem;padding-bottom:1rem}
+.catalogue-nav a{padding:.65rem .9rem;border:1px solid #d8cabb;border-radius:999px;color:#635247;background:#fffdf9;text-decoration:none;font:600 .82rem Arial,sans-serif}
+.catalogue-nav a:hover,.catalogue-nav a:focus-visible{border-color:#9b7b4f;color:#382f2a}
+.catalogue-layout{display:grid;gap:2rem;padding-top:1rem}
+.catalogue-section{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(1.2rem,3vw,3rem);padding:clamp(1.2rem,3vw,2.5rem);border:1px solid #e0d4c7;border-radius:18px;background:#fffdf9;align-items:center;scroll-margin-top:120px}
+.catalogue-section:nth-child(2n){background:#f8f0e9}
+.catalogue-visual{margin:0;min-width:0}
+.catalogue-visual>a{display:block;border:1px solid #dfc9a8;border-radius:6px;overflow:hidden;background:#fdf4e9;box-shadow:0 12px 26px rgba(75,51,30,.08)}
+.catalogue-visual img{display:block;width:100%;height:auto}
+.catalogue-visual figcaption{text-align:center;margin-top:.65rem;font-size:.8rem}
+.catalogue-visual figcaption a,.catalogue-more{color:#7a553c;text-underline-offset:3px}
+.catalogue-copy{min-width:0}
+.catalogue-copy h2{font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.1;margin:.65rem 0 .85rem;letter-spacing:-.02em}
+.catalogue-copy>p{color:#6f6054;line-height:1.55}
+.catalogue-price-list{display:grid;gap:.85rem;margin:1.3rem 0}
+.catalogue-price-list>div{border-bottom:1px solid #e0d4c7;padding-bottom:.8rem}
+.catalogue-price-list dt{display:flex;justify-content:space-between;gap:.75rem;align-items:baseline;font-weight:600;color:#3d392d}
+.catalogue-price-list dt strong{white-space:nowrap;color:#3d4a32;font-size:1.12rem}
+.catalogue-price-list dd{margin:.3rem 0 0;color:#74685c;font-size:.9rem;line-height:1.4}
+.catalogue-note{font-size:.9rem;padding:.85rem 0 0}
+.catalogue-more{display:block;margin-top:1.1rem}
+.catalogue-copy .btn{margin-top:.9rem}
+@media(max-width:800px){.catalogue-section{grid-template-columns:1fr;gap:1.25rem;align-items:start;scroll-margin-top:100px}.catalogue-copy{order:-1}.catalogue-price-list{gap:.6rem}.catalogue-nav{justify-content:flex-start;padding-top:1rem}.catalogue-hero .hero-buttons{gap:.65rem}.catalogue-visual{max-width:680px;margin:auto}}
+@media(max-width:480px){.catalogue-section{padding:1rem;gap:1rem;border-radius:12px}.catalogue-layout{gap:1rem;padding-left:1rem;padding-right:1rem}.catalogue-price-list dt strong{font-size:1rem}.catalogue-nav a{font-size:.76rem;padding:.5rem .65rem}}
