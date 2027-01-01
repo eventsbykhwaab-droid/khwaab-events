@@ -124,7 +124,7 @@ function KhwaabScene(cv){
   }
   function push(px,py,vx){for(const s of strands){const d=Math.abs(cx+s.x0+s.o*.6-px);if(d<34*S&&py>s.y0&&py<base)s.v+=Math.max(-14,Math.min(14,vx))*S*.5*(1-d/(34*S))}}
   // touch screens have no hover: a soft breeze, swipes (x0 -> x1) and taps move the strands instead
-  function breeze(n){for(const s of strands)s.v+=S*.85*(.6*Math.sin(n/950-s.f*1.3)+.4*Math.sin(n/1500+s.f*2.1))}
+  function breeze(n){for(const s of strands)s.v+=S*1.3*(.6*Math.sin(n/800-s.f*1.3)+.4*Math.sin(n/1500+s.f*2.1))}
   const near=(s,x0,x1)=>Math.min(...[cx+s.x0+s.o*.6,s.X||cx+s.x0].map(X=>Math.max(0,Math.min(x0,x1)-X,X-Math.max(x0,x1))));
   function swipe(x0,x1,py){const k=46*S,v=Math.max(-14,Math.min(14,x1-x0))*S*.6;for(const s of strands){const d=near(s,x0,x1);if(d<k&&py>s.y0&&py<base)s.v+=v*(1-d/k)}}
   function tap(x,py){const k=110*S;for(const s of strands){const d=near(s,x,x);if(d<k&&py>s.y0&&py<base)s.v+=(Math.sign((s.X||cx+s.x0)-x)||1)*6*S*(1-d/k)}}
@@ -162,12 +162,14 @@ function fit(){const nw=hero.clientWidth,nh=hero.clientHeight;if(nw===w&&Math.ab
   s.style.left='50%';s.style.top=top+a*1.38+'px';s.style.width=s.style.height=a*.62+'px';if(still)sc.draw(0,open)}
 function burst(){for(let i=0;i<70;i++)pet.push({x:w/2+(Math.random()-.5)*w*.95,y:-20-Math.random()*h*.8,r:5+Math.random()*7,v:1+Math.random()*1.5,p:Math.random()*6,c:i})}
 $('seal').onclick=()=>{goal=1;hero.classList.add('open');if(still){open=1;sc.draw(0,1)}else burst()};
-let px=null;hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=hero.getBoundingClientRect(),x=e.clientX-r.left;if(px!==null)sc.push(x,e.clientY-r.top,x-px);px=x});
+let until=0,awake=false;const calm=n=>{sc.draw(0,open);if(n<until)requestAnimationFrame(calm);else awake=false};
+const wake=()=>{if(!still)return;until=performance.now()+3000;if(!awake){awake=true;requestAnimationFrame(calm)}};
+let px=null;hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=hero.getBoundingClientRect(),x=e.clientX-r.left;if(px!==null){sc.push(x,e.clientY-r.top,x-px);wake()}px=x});
 hero.addEventListener('pointerleave',()=>px=null);hero.addEventListener('pointerdown',()=>px=null);
-const touch=matchMedia('(hover:none)').matches;let tx=null;
+const touch=matchMedia('(hover:none)').matches||navigator.maxTouchPoints>0||'ontouchstart'in window;let tx=null;
 const at=e=>{const r=hero.getBoundingClientRect(),t=e.touches[0];return[t.clientX-r.left,t.clientY-r.top]};
-hero.addEventListener('touchstart',e=>{const[x,y]=at(e);sc.tap(x,y);tx=x},{passive:true});
-hero.addEventListener('touchmove',e=>{const[x,y]=at(e);if(tx!==null)sc.swipe(tx,x,y);tx=x},{passive:true});
+hero.addEventListener('touchstart',e=>{const[x,y]=at(e);sc.tap(x,y);wake();tx=x},{passive:true});
+hero.addEventListener('touchmove',e=>{const[x,y]=at(e);if(tx!==null){sc.swipe(tx,x,y);wake()}tx=x},{passive:true});
 for(const k of['touchend','touchcancel'])hero.addEventListener(k,()=>tx=null,{passive:true});
 function loop(n){requestAnimationFrame(loop);if(!seen||n-last<15)return;last=n;open+=(goal-open)*.028;if(goal&&open>.995)open=1;if(touch)sc.breeze(n);sc.draw(n/5200,open);
   for(const p of pet){p.y+=p.v;p.x+=Math.sin(n/900+p.p)*.8;sc.petal(p.x,p.y,p.r,p.p+n/1500,Math.sin(n/700+p.p),p.c)}pet=pet.filter(p=>p.y<h+20)}
