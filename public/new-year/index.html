@@ -30,7 +30,7 @@ h2{font-size:clamp(36px,6vw,54px)}p{margin:0 0 1em}a{color:inherit}
 #msg{position:absolute;transform:translate(-50%,-50%);opacity:0;transition:opacity 1.1s .7s;pointer-events:none}
 #msg h1{font-size:.84em}#msg i{display:block;font:500 .43em/1.24 "Cormorant Garamond",Georgia,serif;font-style:italic;color:var(--gold);margin:.7em auto 0;max-width:9.4em;text-wrap:balance}
 .open #msg{opacity:1}
-#seal{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;border-radius:50%;cursor:pointer;transition:opacity .5s,scale .5s;filter:drop-shadow(0 8px 14px rgba(20,0,4,.6));animation:b 2.6s ease-in-out infinite}
+#seal{touch-action:pan-y;position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;border-radius:50%;cursor:pointer;transition:opacity .5s,scale .5s;filter:drop-shadow(0 8px 14px rgba(20,0,4,.6));animation:b 2.6s ease-in-out infinite}
 #seal img{width:100%;display:block}@keyframes b{50%{scale:1.06}}
 .open #seal{opacity:0;scale:1.5;pointer-events:none;animation:none}
 #hint{position:absolute;left:0;right:0;bottom:max(18px,2.4vh);font-size:16px;font-weight:600}
@@ -123,6 +123,11 @@ function KhwaabScene(cv){
     const n=17,i=inner();strands=[];for(let k=0;k<n;k++){const f=(k+.5)/n*2-1,x0=f*i;strands.push({f,x0,y0:top+a-Math.sqrt(Math.max(0,a*a-x0*x0)),len:.93+R()*.05,ph:R()*6,o:0,v:0})}
   }
   function push(px,py,vx){for(const s of strands){const d=Math.abs(cx+s.x0+s.o*.6-px);if(d<34*S&&py>s.y0&&py<base)s.v+=Math.max(-14,Math.min(14,vx))*S*.5*(1-d/(34*S))}}
+  // touch screens have no hover: a soft breeze, swipes (x0 -> x1) and taps move the strands instead
+  function breeze(n){for(const s of strands)s.v+=S*.85*(.6*Math.sin(n/950-s.f*1.3)+.4*Math.sin(n/1500+s.f*2.1))}
+  const near=(s,x0,x1)=>Math.min(...[cx+s.x0+s.o*.6,s.X||cx+s.x0].map(X=>Math.max(0,Math.min(x0,x1)-X,X-Math.max(x0,x1))));
+  function swipe(x0,x1,py){const k=46*S,v=Math.max(-14,Math.min(14,x1-x0))*S*.6;for(const s of strands){const d=near(s,x0,x1);if(d<k&&py>s.y0&&py<base)s.v+=v*(1-d/k)}}
+  function tap(x,py){const k=110*S;for(const s of strands){const d=near(s,x,x);if(d<k&&py>s.y0&&py<base)s.v+=(Math.sign((s.X||cx+s.x0)-x)||1)*6*S*(1-d/k)}}
   function candle(X,h,w,t,k){const Y=base+22*S;const f=1+.1*Math.sin(t*k*6.283+k)+.05*Math.sin(t*2*k*6.283);
     const fy=Y-h-13*S;let gr=g.createRadialGradient(X,fy,0,X,fy,74*S*f);gr.addColorStop(0,'rgba(255,196,110,.5)');gr.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=gr;g.fillRect(X-80*S,fy-80*S,160*S,160*S);
     gr=g.createLinearGradient(X-w,0,X+w,0);gr.addColorStop(0,'#d8bfa2');gr.addColorStop(.4,'#fff6e6');gr.addColorStop(1,'#c9a988');g.fillStyle=gr;g.beginPath();g.roundRect(X-w,Y-h,w*2,h,3*S);g.fill();
@@ -134,10 +139,10 @@ function KhwaabScene(cv){
     if(e>0){g.save();clipIn(g);g.clip();const gr=g.createRadialGradient(cx,base-a*1.1,0,cx,base-a*1.1,a*1.5);gr.addColorStop(0,`rgba(160,58,56,${.5*e})`);gr.addColorStop(1,'rgba(90,20,28,0)');g.fillStyle=gr;g.fillRect(cx-a,top,a*2,base-top);g.restore()}
     const i=inner(),step=15*S;
     for(const s of strands){s.v+=-s.o*.035;s.v*=.93;s.o+=s.v;
-      const side=Math.sign(s.f)||(1),L=(base-6*S-s.y0)*s.len,tx=side*(i*.86+Math.abs(s.f)*i*.12);
+      const side=Math.sign(s.f)||(1),L=(base-6*S-s.y0)*s.len,tx=side*(i*.86+Math.abs(s.f)*i*.12);s.X=cx+s.x0+(tx-s.x0)*e+s.o*.6;
       g.strokeStyle='rgba(255,246,232,.3)';
       for(let d=8*S,j=0;d<L;d+=step,j++){const q=d/L,p=e*Math.min(1,.45+Math.sin(Math.min(1,q*1.5)*1.57)*.55);
-        const X=cx+s.x0+(tx-s.x0)*p+s.o*Math.pow(q,1.4)+Math.sin(t*6.283+s.ph*.4+q*2)*3.2*S*q*(1-e*.5),Y=s.y0+d,im=bl[j%3?1:0];
+        const X=Math.max(cx-a,Math.min(cx+a,cx+s.x0+(tx-s.x0)*p+s.o*Math.pow(q,1.4)+Math.sin(t*6.283+s.ph*.4+q*2)*3.2*S*q*(1-e*.5))),Y=s.y0+d,im=bl[j%3?1:0];
         g.globalAlpha=.82+.18*((j*7+s.ph*3|0)%3)/2;g.drawImage(im,X-im.width/2/D,Y-im.height/2/D,im.width/D,im.height/D)}
     }g.globalAlpha=1;
     g.setTransform(1,0,0,1,0,0);g.drawImage(layer.garland,0,0);g.setTransform(D,0,0,D,0,0);
@@ -145,7 +150,7 @@ function KhwaabScene(cv){
   }
   const PC=['#f9ded5','#fffaf1','#b13a48','#e9b7ab'];
   function petal(X,Y,r,q,flip,c){g.save();g.translate(X,Y);g.rotate(q);g.scale(1,.35+.65*Math.abs(flip));g.fillStyle=PC[c%4];g.beginPath();g.moveTo(-r,0);g.quadraticCurveTo(-r*.4,-r,r*.8,-r*.3);g.quadraticCurveTo(r*1.1,r*.5,0,r*.7);g.quadraticCurveTo(-r*.8,r*.6,-r,0);g.fill();g.restore()}
-  return{size,draw,push,petal,get S(){return S}}
+  return{size,draw,push,breeze,swipe,tap,petal,get S(){return S}}
 }
 
 {const $=i=>document.getElementById(i),hero=$('hero'),cv=$('cv'),sc=KhwaabScene(cv),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -157,9 +162,14 @@ function fit(){const nw=hero.clientWidth,nh=hero.clientHeight;if(nw===w&&Math.ab
   s.style.left='50%';s.style.top=top+a*1.38+'px';s.style.width=s.style.height=a*.62+'px';if(still)sc.draw(0,open)}
 function burst(){for(let i=0;i<70;i++)pet.push({x:w/2+(Math.random()-.5)*w*.95,y:-20-Math.random()*h*.8,r:5+Math.random()*7,v:1+Math.random()*1.5,p:Math.random()*6,c:i})}
 $('seal').onclick=()=>{goal=1;hero.classList.add('open');if(still){open=1;sc.draw(0,1)}else burst()};
-let px=null;hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect(),x=e.clientX-r.left;if(px!==null)sc.push(x,e.clientY-r.top,x-px);px=x});
+let px=null;hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=hero.getBoundingClientRect(),x=e.clientX-r.left;if(px!==null)sc.push(x,e.clientY-r.top,x-px);px=x});
 hero.addEventListener('pointerleave',()=>px=null);hero.addEventListener('pointerdown',()=>px=null);
-function loop(n){requestAnimationFrame(loop);if(!seen||n-last<15)return;last=n;open+=(goal-open)*.028;if(goal&&open>.995)open=1;sc.draw(n/5200,open);
+const touch=matchMedia('(hover:none)').matches;let tx=null;
+const at=e=>{const r=hero.getBoundingClientRect(),t=e.touches[0];return[t.clientX-r.left,t.clientY-r.top]};
+hero.addEventListener('touchstart',e=>{const[x,y]=at(e);sc.tap(x,y);tx=x},{passive:true});
+hero.addEventListener('touchmove',e=>{const[x,y]=at(e);if(tx!==null)sc.swipe(tx,x,y);tx=x},{passive:true});
+for(const k of['touchend','touchcancel'])hero.addEventListener(k,()=>tx=null,{passive:true});
+function loop(n){requestAnimationFrame(loop);if(!seen||n-last<15)return;last=n;open+=(goal-open)*.028;if(goal&&open>.995)open=1;if(touch)sc.breeze(n);sc.draw(n/5200,open);
   for(const p of pet){p.y+=p.v;p.x+=Math.sin(n/900+p.p)*.8;sc.petal(p.x,p.y,p.r,p.p+n/1500,Math.sin(n/700+p.p),p.c)}pet=pet.filter(p=>p.y<h+20)}
 fit();const ro=new ResizeObserver(fit);ro.observe(hero);const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe(hero);
 if(!still)requestAnimationFrame(loop);
